@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stablish Church Directory - Data Dashboard</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header h1 {
+            color: #1e40af;
+            margin: 0 0 10px 0;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #1e40af;
+        }
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .filter-input, .filter-select {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn.success { background: #059669; }
+        .btn.success:hover { background: #047857; }
+        .btn.warning { background: #d97706; }
+        .btn.warning:hover { background: #b45309; }
+        
+        .data-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .section-header {
+            background: #f8fafc;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            font-weight: 600;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            max-height: 70vh;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #f8fafc;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            font-size: 13px;
+        }
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 13px;
+            vertical-align: top;
+        }
+        tr:hover {
+            background: #f8fafc;
+        }
+        
+        .lead-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .lead-hot { background: #fef3c7; color: #92400e; }
+        .lead-ready { background: #fde68a; color: #b45309; }
+        .lead-competitor { background: #fecaca; color: #dc2626; }
+        .lead-unknown { background: #e5e7eb; color: #6b7280; }
+        
+        .website-link {
+            color: #059669;
+            text-decoration: none;
+            font-size: 12px;
+        }
+        .website-link:hover { text-decoration: underline; }
+        
+        .giving-info {
+            font-size: 11px;
+            color: #6b7280;
+            font-style: italic;
+            margin-top: 2px;
+        }
+        
+        .contact-info {
+            font-size: 12px;
+            line-height: 1.3;
+        }
+        .phone { color: #059669; }
+        .email { color: #0891b2; }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+        
+        .summary-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .summary-box h4 {
+            color: #1e40af;
+            margin: 0 0 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ Stablish Church Directory Dashboard</h1>
+            <p>Complete SoCal + Texas church intelligence database with giving analysis</p>
+            <div class="summary-box">
+                <h4>🎯 What You're Looking At:</h4>
+                <p><strong>8,078 churches</strong> across California & Texas with websites, contact info, pastor names, service times, and MOST IMPORTANTLY: <strong>giving platform intelligence</strong> to identify hot leads vs competitors.</p>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCount">-</div>
+                <div>Total Churches</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="websiteCount">-</div>
+                <div>Have Websites</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="hotLeadCount">-</div>
+                <div>Hot Leads</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="competitorCount">-</div>
+                <div>Competitors</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pastorCount">-</div>
+                <div>Named Pastors</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <h3>🔍 Filter & Search</h3>
+            <div class="filter-row">
+                <input type="text" id="searchName" class="filter-input" placeholder="Search church name...">
+                <input type="text" id="searchCity" class="filter-input" placeholder="Search city...">
+                <select id="filterState" class="filter-select">
+                    <option value="">All States</option>
+                    <option value="California">California</option>
+                    <option value="Texas">Texas</option>
+                </select>
+                <select id="filterLead" class="filter-select">
+                    <option value="">All Lead Types</option>
+                    <option value="HOT">🔥 Hot Leads (No Payment System)</option>
+                    <option value="READY">⚡ Ready Leads</option>
+                    <option value="COMPETITOR">❌ Competitors (Has System)</option>
+                    <option value="WEBSITE">✅ Has Website</option>
+                </select>
+            </div>
+            <div class="export-buttons">
+                <button class="btn warning" onclick="exportHotLeads()">🔥 Export Hot Leads</button>
+                <button class="btn success" onclick="exportAll()">📊 Export All Data</button>
+                <button class="btn" onclick="exportCompetitors()">❌ Export Competitors</button>
+            </div>
+        </div>
+
+        <div class="data-section">
+            <div class="section-header">
+                Church Database - <span id="shownCount">-</span> churches shown
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="min-width: 200px;">Church Name</th>
+                            <th style="min-width: 150px;">Location</th>
+                            <th>Lead Status</th>
+                            <th>Website</th>
+                            <th>Giving Platform</th>
+                            <th>Pastor/Staff</th>
+                            <th>Contact</th>
+                            <th>Service Times</th>
+                            <th style="min-width: 200px;">Intelligence Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTable">
+                        <tr><td colspan="9" class="loading">🔄 Loading church data from Supabase...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://vfkbixgfrtdawhntwqtw.supabase.co/rest/v1';
+        const API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZma2JpeGdmcnRkYXdobnR3cXR3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEwODE1MTQsImV4cCI6MjA4NjY1NzUxNH0.4-EBAR8pNM83Jz3nhzkBwaCJHXG39SQZ6XeFzOYnTp0';
+
+        let allData = [];
+        let filteredData = [];
+
+        async function loadData() {
+            try {
+                console.log('Loading church data...');
+                
+                // Load main church data
+                const response = await fetch(`${SUPABASE_URL}/churches?select=*&limit=10000`, {
+                    headers: {
+                        'apikey': API_KEY,
+                        'Authorization': `Bearer ${API_KEY}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const churches = await response.json();
+                console.log('Loaded churches:', churches.length);
+
+                // Load giving data
+                const givingResponse = await fetch(`${SUPABASE_URL}/church_giving?select=*`, {
+                    headers: {
+                        'apikey': API_KEY,
+                        'Authorization': `Bearer ${API_KEY}`
+                    }
+                });
+                const givingData = givingResponse.ok ? await givingResponse.json() : [];
+
+                // Load staff data  
+                const staffResponse = await fetch(`${SUPABASE_URL}/church_staff?select=*`, {
+                    headers: {
+                        'apikey': API_KEY,
+                        'Authorization': `Bearer ${API_KEY}`
+                    }
+                });
+                const staffData = staffResponse.ok ? await staffResponse.json() : [];
+
+                // Load services data
+                const servicesResponse = await fetch(`${SUPABASE_URL}/church_services?select=*`, {
+                    headers: {
+                        'apikey': API_KEY,
+                        'Authorization': `Bearer ${API_KEY}`
+                    }
+                });
+                const servicesData = servicesResponse.ok ? await servicesResponse.json() : [];
+
+                // Combine all data
+                allData = churches.map(church => {
+                    const giving = givingData.find(g => g.church_id === church.id) || {};
+                    const staff = staffData.filter(s => s.church_id === church.id);
+                    const services = servicesData.filter(s => s.church_id === church.id);
+                    
+                    return {
+                        ...church,
+                        giving: giving,
+                        staff: staff,
+                        services: services
+                    };
+                });
+
+                updateStats();
+                applyFilters();
+                
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('dataTable').innerHTML = 
+                    '<tr><td colspan="9">❌ Error loading data. Check console for details.</td></tr>';
+            }
+        }
+
+        function updateStats() {
+            const withWebsites = allData.filter(c => c.website_url).length;
+            const hotLeads = allData.filter(c => 
+                c.giving.provider_detected && 
+                (c.giving.provider_detected.includes('HOT') || c.giving.provider_detected.includes('READY'))
+            ).length;
+            const competitors = allData.filter(c => 
+                c.giving.provider_detected && c.giving.provider_detected.includes('COMPETITOR')
+            ).length;
+            const namedPastors = allData.filter(c => c.staff && c.staff.length > 0).length;
+
+            document.getElementById('totalCount').textContent = allData.length.toLocaleString();
+            document.getElementById('websiteCount').textContent = withWebsites.toLocaleString();
+            document.getElementById('hotLeadCount').textContent = hotLeads.toLocaleString();
+            document.getElementById('competitorCount').textContent = competitors.toLocaleString();
+            document.getElementById('pastorCount').textContent = namedPastors.toLocaleString();
+        }
+
+        function getLeadStatus(church) {
+            const giving = church.giving || {};
+            if (giving.provider_detected) {
+                if (giving.provider_detected.includes('HOT')) return { type: 'hot', text: '🔥 HOT LEAD' };
+                if (giving.provider_detected.includes('READY')) return { type: 'ready', text: '⚡ READY' };
+                if (giving.provider_detected.includes('COMPETITOR')) return { type: 'competitor', text: '❌ COMPETITOR' };
+            }
+            if (church.website_url) return { type: 'unknown', text: '? NEEDS CHECK' };
+            return { type: 'unknown', text: 'NO WEBSITE' };
+        }
+
+        function displayData(data) {
+            filteredData = data;
+            document.getElementById('shownCount').textContent = data.length.toLocaleString();
+            
+            const tbody = document.getElementById('dataTable');
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9">No churches match your filters.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.slice(0, 1000).map(church => {
+                const leadStatus = getLeadStatus(church);
+                const pastorNames = church.staff ? church.staff.map(s => s.name).join(', ') : '';
+                const serviceTimes = church.services ? church.services.map(s => s.service_time).join(', ') : '';
+                
+                return `
+                    <tr>
+                        <td><strong>${church.name || 'Unnamed Church'}</strong></td>
+                        <td>
+                            ${church.city || ''}${church.city && church.state ? ', ' : ''}${church.state || ''}
+                        </td>
+                        <td>
+                            <span class="lead-badge lead-${leadStatus.type}">${leadStatus.text}</span>
+                        </td>
+                        <td>
+                            ${church.website_url ? 
+                                `<a href="${church.website_url}" target="_blank" class="website-link">Visit Site</a>` : 
+                                'None'}
+                        </td>
+                        <td>
+                            ${church.giving.giving_url ? 
+                                `<a href="${church.giving.giving_url}" target="_blank" class="website-link">Give Page</a>` : 
+                                'None'}
+                            ${church.giving.provider_detected ? 
+                                `<div class="giving-info">${church.giving.provider_detected}</div>` : ''}
+                        </td>
+                        <td>${pastorNames || 'Unknown'}</td>
+                        <td class="contact-info">
+                            ${church.phone ? `<div class="phone">📞 ${church.phone}</div>` : ''}
+                            ${church.contact_work_phone ? `<div class="phone">📞 ${church.contact_work_phone}</div>` : ''}
+                            ${church.contact_email ? `<div class="email">✉️ ${church.contact_email}</div>` : ''}
+                        </td>
+                        <td>${serviceTimes || 'Unknown'}</td>
+                        <td>
+                            ${church.giving.evidence_snippet || church.description_short || 'No notes available'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (data.length > 1000) {
+                tbody.innerHTML += `<tr><td colspan="9" style="text-align:center; font-style:italic;">Showing first 1,000 results. Use filters to narrow down.</td></tr>`;
+            }
+        }
+
+        function applyFilters() {
+            const nameFilter = document.getElementById('searchName').value.toLowerCase();
+            const cityFilter = document.getElementById('searchCity').value.toLowerCase();
+            const stateFilter = document.getElementById('filterState').value;
+            const leadFilter = document.getElementById('filterLead').value;
+
+            let filtered = allData.filter(church => {
+                if (nameFilter && !church.name?.toLowerCase().includes(nameFilter)) return false;
+                if (cityFilter && !church.city?.toLowerCase().includes(cityFilter)) return false;
+                if (stateFilter && church.state !== stateFilter) return false;
+                
+                if (leadFilter) {
+                    const giving = church.giving || {};
+                    if (leadFilter === 'HOT' && (!giving.provider_detected || !giving.provider_detected.includes('HOT'))) return false;
+                    if (leadFilter === 'READY' && (!giving.provider_detected || !giving.provider_detected.includes('READY'))) return false;
+                    if (leadFilter === 'COMPETITOR' && (!giving.provider_detected || !giving.provider_detected.includes('COMPETITOR'))) return false;
+                    if (leadFilter === 'WEBSITE' && !church.website_url) return false;
+                }
+                
+                return true;
+            });
+
+            displayData(filtered);
+        }
+
+        function exportToCSV(data, filename) {
+            let csv = 'Church Name,City,State,Lead Status,Website,Giving URL,Pastor Names,Phone,Email,Service Times,Intelligence Notes\\n';
+            
+            data.forEach(church => {
+                const leadStatus = getLeadStatus(church);
+                const pastorNames = church.staff ? church.staff.map(s => s.name).join('; ') : '';
+                const serviceTimes = church.services ? church.services.map(s => s.service_time).join('; ') : '';
+                
+                const row = [
+                    church.name || '',
+                    church.city || '',
+                    church.state || '',
+                    leadStatus.text,
+                    church.website_url || '',
+                    church.giving?.giving_url || '',
+                    pastorNames,
+                    church.phone || church.contact_work_phone || '',
+                    church.contact_email || '',
+                    serviceTimes,
+                    church.giving?.evidence_snippet || church.description_short || ''
+                ].map(field => `"${String(field).replace(/"/g, '""')}"`).join(',');
+                
+                csv += row + '\\n';
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function exportHotLeads() {
+            const hotLeads = allData.filter(church => {
+                const giving = church.giving || {};
+                return giving.provider_detected && 
+                       (giving.provider_detected.includes('HOT') || giving.provider_detected.includes('READY'));
+            });
+            exportToCSV(hotLeads, 'stablish-hot-leads.csv');
+        }
+
+        function exportAll() {
+            exportToCSV(filteredData, 'stablish-all-churches.csv');
+        }
+
+        function exportCompetitors() {
+            const competitors = allData.filter(church => {
+                const giving = church.giving || {};
+                return giving.provider_detected && giving.provider_detected.includes('COMPETITOR');
+            });
+            exportToCSV(competitors, 'stablish-competitors.csv');
+        }
+
+        // Event listeners
+        document.getElementById('searchName').addEventListener('input', applyFilters);
+        document.getElementById('searchCity').addEventListener('input', applyFilters);
+        document.getElementById('filterState').addEventListener('change', applyFilters);
+        document.getElementById('filterLead').addEventListener('change', applyFilters);
+
+        // Load data on page load
+        loadData();
+    </script>
+</body>
+</html>
